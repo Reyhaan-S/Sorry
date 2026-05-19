@@ -1,63 +1,473 @@
-Create a complete single-page HTML project (HTML + CSS + JavaScript in one file) for a romantic apology website.
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>மன்னிப்பு 💌</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap');
 
-Requirements:
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-1. Theme:
-- Soft romantic design (light pink, white gradients)
-- Emotional, cute, “baby sorry” feeling
-- Smooth animations
+  :root {
+    --blush: #f9c6d0;
+    --rose: #e8829a;
+    --deep-rose: #c0405e;
+    --cream: #fff8f9;
+    --petal: #fde8ed;
+    --white: #ffffff;
+  }
 
-2. First Screen:
-- A centered envelope
-- The envelope should gently pulse like a heartbeat
-- When clicked, the envelope should fade out
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Lato', sans-serif;
+    background: linear-gradient(135deg, #fce4ec 0%, #fff0f3 40%, #fce4ec 100%);
+    touch-action: manipulation;
+  }
 
-3. Letter Animation:
-- After clicking, a paper/letter appears in the center
-- The poem should appear line-by-line with a fade-in typing effect
+  /* ── FLOATING HEARTS BG ── */
+  #hearts-bg {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .fheart {
+    position: absolute; bottom: -60px;
+    font-size: 1.4rem;
+    animation: floatUp linear infinite;
+    opacity: 0;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh) rotate(30deg); opacity: 0; }
+  }
 
-Poem content (exact):
+  /* ── SPARKLES ── */
+  .sparkle {
+    position: fixed; pointer-events: none; z-index: 1;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, var(--rose) 80%);
+    animation: sparkleAnim 1.6s ease-out forwards;
+  }
+  @keyframes sparkleAnim {
+    0%   { transform: scale(1) translate(0,0); opacity: 1; }
+    100% { transform: scale(0) translate(var(--sx), var(--sy)); opacity: 0; }
+  }
 
-கோப நொடி நான் தொலைந்தேன்
-உன் அருகில் இருந்தும் தொலைந்தேன்
+  /* ── SCENE WRAPPER ── */
+  #scene {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+  }
 
-நீ என்னோடு இருக்க நினைத்தாய்
-என் மௌனத்தில் நீ வலித்தாய் ❤️
+  /* ── ENVELOPE ── */
+  #envelope-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    animation: fadeIn .8s ease;
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  #envelope-wrap.hidden { opacity: 0; transform: scale(.7); pointer-events: none; }
 
-சொன்ன வார்த்தை மனதில் நிற்குதே
-மன்னிப்பு கேட்க இதயம் வலிக்குதே
+  .tap-hint {
+    font-size: .85rem; color: var(--deep-rose); letter-spacing: .08em;
+    opacity: .7; animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:.4} 50%{opacity:.9} }
 
-4. After poem finishes:
-- Show a question: "Do you forgive me? 🥺"
-- Two buttons:
-   YES 💖
-   NO 🙈
+  .envelope {
+    width: 160px; height: 110px;
+    cursor: pointer;
+    animation: heartbeat 1.4s ease-in-out infinite;
+    position: relative; filter: drop-shadow(0 8px 24px #f4a0b580);
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14%     { transform: scale(1.08); }
+    28%     { transform: scale(1); }
+    42%     { transform: scale(1.05); }
+  }
 
-5. Button behavior:
-- YES:
-   - Letter fades out completely
-   - A photo (photo.jpeg) appears from bottom
-   - Photo slides up and fades in smoothly
-   - Show happy emojis (😄🎉💖) bouncing
-   - Add heart explosion animation
+  /* SVG envelope pieces */
+  .env-body { fill: var(--white); stroke: var(--rose); stroke-width: 2; }
+  .env-flap  { fill: var(--blush); stroke: var(--rose); stroke-width: 2; }
+  .env-fold  { fill: none; stroke: var(--rose); stroke-width: 1.5; opacity: .6; }
+  .env-heart { fill: var(--deep-rose); }
 
-- NO:
-   - Button moves away randomly when hovered or tapped (playful escape)
+  /* ── LETTER ── */
+  #letter-wrap {
+    display: none;
+    flex-direction: column; align-items: center;
+    animation: riseIn .7s cubic-bezier(.22,1,.36,1);
+    max-width: 92vw; width: 360px;
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(40px) rotate(-2deg); }
+    to   { opacity: 1; transform: translateY(0) rotate(0deg); }
+  }
 
-6. Background effects:
-- Floating heart emojis continuously rising
-- Soft sparkles effect
+  .paper {
+    background: linear-gradient(160deg, #fff 70%, #fde8ed 100%);
+    border-radius: 4px 4px 4px 4px;
+    box-shadow: 0 12px 40px #e8829a40, 0 2px 8px #c0405e20;
+    padding: 36px 32px 28px;
+    width: 100%;
+    position: relative;
+    border: 1px solid #f9c6d044;
+  }
+  .paper::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(transparent, transparent 27px, #f9c6d030 28px);
+    border-radius: inherit; pointer-events: none;
+  }
+  .paper-top {
+    width: 100%; height: 10px;
+    background: linear-gradient(90deg, var(--blush), var(--rose), var(--blush));
+    border-radius: 4px 4px 0 0;
+    margin-bottom: 0;
+  }
 
-7. Technical:
-- Must work on mobile (touch + click)
-- No external libraries (pure HTML, CSS, JS)
-- All code in a single file
-- Clean, bug-free JavaScript (ensure event listeners work properly)
+  .poem-line {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    line-height: 2;
+    color: #7a2040;
+    opacity: 0;
+    transition: opacity .7s ease;
+    text-align: center;
+    letter-spacing: .02em;
+  }
+  .poem-line.visible { opacity: 1; }
 
-8. Extra polish:
-- Smooth transitions
-- Proper z-index so buttons are clickable
-- Responsive layout
+  .question {
+    margin-top: 22px; text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; color: var(--deep-rose);
+    opacity: 0; transition: opacity .8s ease;
+    font-style: italic;
+  }
+  .question.visible { opacity: 1; }
 
-Output:
-- Only the final working HTML file
+  .btn-row {
+    display: flex; gap: 16px; justify-content: center;
+    margin-top: 16px;
+    opacity: 0; transition: opacity .8s ease;
+  }
+  .btn-row.visible { opacity: 1; }
+
+  .btn {
+    padding: 11px 28px;
+    border: none; border-radius: 50px;
+    font-size: 1rem; font-family: 'Lato', sans-serif; font-weight: 400;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    position: relative; z-index: 100;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #btn-yes {
+    background: linear-gradient(135deg, #e8829a, var(--deep-rose));
+    color: #fff;
+    box-shadow: 0 4px 20px #e8829a70;
+  }
+  #btn-yes:hover { transform: scale(1.06); box-shadow: 0 6px 28px #e8829a90; }
+  #btn-no {
+    background: #fff; color: var(--deep-rose);
+    border: 1.5px solid var(--blush);
+    box-shadow: 0 2px 10px #f9c6d060;
+  }
+
+  /* ── PHOTO ── */
+  #photo-wrap {
+    display: none;
+    flex-direction: column; align-items: center; gap: 20px;
+    animation: slideUp .9s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(80px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  #photo-img {
+    max-width: min(300px, 88vw);
+    border-radius: 16px;
+    box-shadow: 0 16px 48px #c0405e40;
+    border: 4px solid #fff;
+  }
+  .happy-msg {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--deep-rose);
+    text-align: center; font-style: italic;
+  }
+
+  /* ── EMOJI BOUNCE ── */
+  .emoji-float {
+    position: fixed;
+    font-size: 2rem;
+    pointer-events: none; z-index: 200;
+    animation: emojiBounce 2.5s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes emojiBounce {
+    0%   { transform: translateY(0) scale(0); opacity: 0; }
+    20%  { opacity: 1; transform: translateY(-30px) scale(1.3); }
+    60%  { transform: translateY(-90px) scale(1); opacity: 1; }
+    100% { transform: translateY(-160px) scale(.6); opacity: 0; }
+  }
+
+  /* ── HEART EXPLOSION ── */
+  .exp-heart {
+    position: fixed; font-size: 1.5rem;
+    pointer-events: none; z-index: 200;
+    animation: explode var(--dur, 1.2s) ease-out forwards;
+  }
+  @keyframes explode {
+    0%   { transform: translate(0,0) scale(0); opacity: 1; }
+    100% { transform: translate(var(--ex), var(--ey)) scale(.3); opacity: 0; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div id="hearts-bg"></div>
+
+<div id="scene">
+
+  <!-- ENVELOPE -->
+  <div id="envelope-wrap">
+    <svg class="envelope" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg">
+      <rect class="env-body" x="4" y="30" width="152" height="76" rx="4"/>
+      <polygon class="env-flap" points="4,30 80,78 156,30"/>
+      <line class="env-fold" x1="4" y1="106" x2="62" y2="62"/>
+      <line class="env-fold" x1="156" y1="106" x2="98" y2="62"/>
+      <!-- heart seal -->
+      <path class="env-heart" d="M80,90 C80,90 66,79 66,72 C66,67.6 69.6,64 74,64 C76.4,64 78.5,65.2 80,67 C81.5,65.2 83.6,64 86,64 C90.4,64 94,67.6 94,72 C94,79 80,90 80,90Z"/>
+    </svg>
+    <span class="tap-hint">tap to open 💌</span>
+  </div>
+
+  <!-- LETTER -->
+  <div id="letter-wrap">
+    <div class="paper-top"></div>
+    <div class="paper">
+      <div id="poem-container"></div>
+      <div class="question" id="question">Do you forgive me? 🥺</div>
+      <div class="btn-row" id="btn-row">
+        <button class="btn" id="btn-yes">YES 💖</button>
+        <button class="btn" id="btn-no">NO 🙈</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO -->
+  <div id="photo-wrap">
+    <img id="photo-img" src="photo.jpeg" alt="us 💖">
+    <div class="happy-msg">இனி என்றும் நான் உன்னோடு 💖</div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  /* ── FLOATING HEARTS ── */
+  const heartsBg = document.getElementById('hearts-bg');
+  const hSymbols = ['❤️','💕','💗','💓','💖','🌸','✨'];
+  function spawnFloatingHeart() {
+    const el = document.createElement('div');
+    el.className = 'fheart';
+    el.textContent = hSymbols[Math.floor(Math.random() * hSymbols.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    const dur = 6 + Math.random() * 8;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = (Math.random() * 4) + 's';
+    el.style.fontSize = (.8 + Math.random() * 1.2) + 'rem';
+    heartsBg.appendChild(el);
+    setTimeout(() => el.remove(), (dur + 5) * 1000);
+  }
+  for (let i = 0; i < 18; i++) {
+    setTimeout(spawnFloatingHeart, i * 600);
+  }
+  setInterval(spawnFloatingHeart, 900);
+
+  /* ── SPARKLES on mousemove ── */
+  let lastSparkle = 0;
+  document.addEventListener('mousemove', e => {
+    const now = Date.now();
+    if (now - lastSparkle < 80) return;
+    lastSparkle = now;
+    makeSparkle(e.clientX, e.clientY);
+  });
+  function makeSparkle(x, y) {
+    for (let i = 0; i < 3; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 20 + Math.random() * 40;
+      s.style.setProperty('--sx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--sy', Math.sin(angle) * dist + 'px');
+      s.style.left = (x - 3 + (Math.random()-0.5)*12) + 'px';
+      s.style.top  = (y - 3 + (Math.random()-0.5)*12) + 'px';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1700);
+    }
+  }
+
+  /* ── POEM DATA ── */
+  const poemLines = [
+    'கோப நொடி நான் தொலைந்தேன்',
+    'உன் அருகில் இருந்தும் தொலைந்தேன்',
+    'நீ என்னோடு இருக்க நினைத்தாய்',
+    'என் மௌனத்தில் நீ வலித்தாய் ❤️',
+    '',
+    'சொன்ன வார்த்தை மனதில் நிற்குதே',
+    'மன்னிப்பு கேட்க இதயம் வலிக்குதே',
+  ];
+
+  /* ── ENVELOPE CLICK ── */
+  const envWrap   = document.getElementById('envelope-wrap');
+  const letterWrap = document.getElementById('letter-wrap');
+
+  function openEnvelope() {
+    envWrap.classList.add('hidden');
+    setTimeout(() => {
+      envWrap.style.display = 'none';
+      letterWrap.style.display = 'flex';
+      startPoem();
+    }, 650);
+  }
+
+  envWrap.addEventListener('click', openEnvelope);
+  envWrap.addEventListener('touchend', e => { e.preventDefault(); openEnvelope(); }, { passive: false });
+
+  /* ── POEM ANIMATION ── */
+  function startPoem() {
+    const container = document.getElementById('poem-container');
+    container.innerHTML = '';
+
+    poemLines.forEach(text => {
+      const div = document.createElement('div');
+      div.className = 'poem-line';
+      div.textContent = text || '\u00A0';
+      container.appendChild(div);
+    });
+
+    const lines = container.querySelectorAll('.poem-line');
+    let idx = 0;
+    function showNext() {
+      if (idx < lines.length) {
+        lines[idx].classList.add('visible');
+        idx++;
+        setTimeout(showNext, 700);
+      } else {
+        setTimeout(showQuestion, 400);
+      }
+    }
+    setTimeout(showNext, 500);
+  }
+
+  function showQuestion() {
+    document.getElementById('question').classList.add('visible');
+    setTimeout(() => {
+      document.getElementById('btn-row').classList.add('visible');
+      attachBtnListeners();
+    }, 700);
+  }
+
+  /* ── BUTTONS ── */
+  function attachBtnListeners() {
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo  = document.getElementById('btn-no');
+
+    // YES
+    function handleYes() {
+      letterWrap.style.transition = 'opacity .7s ease';
+      letterWrap.style.opacity = '0';
+      setTimeout(() => {
+        letterWrap.style.display = 'none';
+        showPhoto();
+      }, 700);
+    }
+    btnYes.addEventListener('click', handleYes);
+    btnYes.addEventListener('touchend', e => { e.preventDefault(); handleYes(); }, { passive: false });
+
+    // NO – runaway
+    function escapeBtn(e) {
+      e.preventDefault();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rect = btnNo.getBoundingClientRect();
+      let nx = Math.random() * (vw - 100);
+      let ny = Math.random() * (vh - 50);
+      // keep inside viewport
+      nx = Math.max(10, Math.min(nx, vw - rect.width - 10));
+      ny = Math.max(10, Math.min(ny, vh - rect.height - 10));
+      btnNo.style.position = 'fixed';
+      btnNo.style.left = nx + 'px';
+      btnNo.style.top  = ny + 'px';
+      btnNo.style.zIndex = 300;
+    }
+    btnNo.addEventListener('mouseover', escapeBtn);
+    btnNo.addEventListener('touchstart', escapeBtn, { passive: false });
+  }
+
+  /* ── PHOTO + CELEBRATION ── */
+  function showPhoto() {
+    const pw = document.getElementById('photo-wrap');
+    pw.style.display = 'flex';
+    launchEmojis();
+    heartExplosion();
+  }
+
+  const bounceEmojis = ['😄','🎉','💖','🥰','✨','💕','🎊'];
+  function launchEmojis() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    for (let i = 0; i < 20; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'emoji-float';
+        el.textContent = bounceEmojis[Math.floor(Math.random() * bounceEmojis.length)];
+        el.style.left = (10 + Math.random() * 80) + 'vw';
+        el.style.top  = (20 + Math.random() * 60) + 'vh';
+        el.style.fontSize = (1.4 + Math.random() * 1.6) + 'rem';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }, i * 140);
+    }
+    // repeat
+    setTimeout(launchEmojis, 3000);
+  }
+
+  function heartExplosion() {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    for (let i = 0; i < 28; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'exp-heart';
+        el.textContent = ['❤️','💖','💗','💕'][Math.floor(Math.random()*4)];
+        const angle = (i / 28) * Math.PI * 2;
+        const dist = 100 + Math.random() * 160;
+        el.style.setProperty('--ex', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--ey', Math.sin(angle) * dist + 'px');
+        el.style.setProperty('--dur', (.8 + Math.random() * .6) + 's');
+        el.style.left = cx + 'px';
+        el.style.top  = cy + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }, i * 40);
+    }
+  }
+
+})();
+</script>
+</body>
+</html>

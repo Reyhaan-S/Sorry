@@ -1,146 +1,586 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>I'm Really Sorry 🥺</title>
+<title>Sorry Baby 💖</title>
+
 <style>
-body{margin:0;font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#ffd6e0,#fff);display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
 
-.envelope{width:220px;height:140px;background:#ff8fa3;position:relative;cursor:pointer;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);animation:pulse 2s infinite}
-@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
 
-.flap{position:absolute;width:0;height:0;border-left:110px solid transparent;border-right:110px solid transparent;border-bottom:70px solid #ff4d6d;top:-70px;transform-origin:bottom;transition:0.8s}
-.open .flap{transform:rotateX(180deg)}
+body{
+    width:100%;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ffdce7,#fff5f7,#ffe7ef);
+    font-family:'Segoe UI',sans-serif;
+    position:relative;
+}
 
-.letter{position:absolute;width:92%;height:92%;background:white;top:4%;left:4%;border-radius:12px;padding:20px;opacity:0;transform:translateY(20px);transition:1s;overflow:auto}
-.open .letter{opacity:1;transform:translateY(0)}
+/* FLOATING HEARTS */
 
-.poem{text-align:center;line-height:1.9;font-size:16px}
-.line{opacity:0;animation:fadeIn 1s forwards}
-@keyframes fadeIn{to{opacity:1}}
+.heart{
+    position:absolute;
+    bottom:-50px;
+    pointer-events:none;
+    animation:floatUp linear forwards;
+    opacity:.8;
+    z-index:1;
+}
 
-.btns{display:none;margin-top:15px;text-align:center}
-button{margin:5px;padding:10px 18px;border:none;border-radius:20px;cursor:pointer}
-.yes{background:#ff4d6d;color:white;animation:bounce 1.5s infinite}
-.no{background:#ccc}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes floatUp{
+    0%{
+        transform:translateY(0) scale(1);
+        opacity:0;
+    }
+    10%{
+        opacity:.8;
+    }
+    100%{
+        transform:translateY(-120vh) scale(1.6);
+        opacity:0;
+    }
+}
 
-.hearts,.sparkles{position:absolute;width:100%;height:100%;pointer-events:none}
-.heart,.spark{position:absolute;bottom:-20px;font-size:20px;animation:float 6s linear infinite}
-@keyframes float{from{transform:translateY(0);opacity:1}to{transform:translateY(-100vh);opacity:0}}
+/* SPARKLES */
 
-.cry{position:absolute;top:20%;left:50%;transform:translateX(-50%);font-size:40px;animation:shake 1s infinite}
-@keyframes shake{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-52%)}}
+.sparkle{
+    position:absolute;
+    width:4px;
+    height:4px;
+    border-radius:50%;
+    background:white;
+    animation:sparkle 2.5s infinite ease-in-out;
+    pointer-events:none;
+    z-index:1;
+}
 
-.happy{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:50px;display:none;animation:jump 0.6s infinite alternate}
-@keyframes jump{from{transform:translate(-50%,-50%) translateY(0)}to{transform:translate(-50%,-60%) translateY(-10px)}}
+@keyframes sparkle{
+    0%,100%{
+        transform:scale(.5);
+        opacity:.2;
+    }
+
+    50%{
+        transform:scale(2);
+        opacity:1;
+    }
+}
+
+/* MAIN CONTAINER */
+
+.container{
+    position:relative;
+    z-index:10;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+/* ENVELOPE */
+
+.envelope-wrapper{
+    cursor:pointer;
+    z-index:50;
+    transition:1s ease;
+}
+
+.envelope{
+    width:220px;
+    height:150px;
+    background:#ff8eb2;
+    position:relative;
+    border-radius:12px;
+    animation:heartbeat 1.6s infinite;
+    box-shadow:0 15px 40px rgba(255,105,145,.35);
+}
+
+.envelope::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    border-left:110px solid transparent;
+    border-right:110px solid transparent;
+    border-top:75px solid #ffb6cb;
+}
+
+.envelope-heart{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:42px;
+    z-index:2;
+}
+
+@keyframes heartbeat{
+
+    0%,100%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.08);
+    }
+}
+
+.hide{
+    opacity:0;
+    transform:scale(.8);
+    pointer-events:none;
+}
+
+/* LETTER */
+
+.letter{
+    position:absolute;
+    width:90%;
+    max-width:420px;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(12px);
+    padding:35px 25px;
+    border-radius:25px;
+    text-align:center;
+    box-shadow:0 15px 50px rgba(255,105,145,.25);
+    opacity:0;
+    transform:translateY(30px);
+    transition:1s ease;
+    pointer-events:none;
+    z-index:100;
+}
+
+.letter.show{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+}
+
+.poem-line{
+    margin:15px 0;
+    color:#d94f7d;
+    font-size:1.15rem;
+    line-height:1.8;
+    opacity:0;
+    transform:translateY(10px);
+    transition:.7s ease;
+}
+
+.poem-line.visible{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* QUESTION */
+
+.question{
+    margin-top:25px;
+    opacity:0;
+    transition:1s ease;
+}
+
+.question.show{
+    opacity:1;
+}
+
+.question h2{
+    color:#ff4f87;
+    margin-bottom:20px;
+    font-size:1.4rem;
+}
+
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    min-height:60px;
+    position:relative;
+}
+
+button{
+    border:none;
+    padding:14px 22px;
+    border-radius:50px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+    z-index:999;
+}
+
+.yes-btn{
+    background:linear-gradient(135deg,#ff5f95,#ff91b5);
+    color:white;
+    box-shadow:0 10px 25px rgba(255,95,149,.3);
+}
+
+.yes-btn:hover{
+    transform:scale(1.08);
+}
+
+.no-btn{
+    background:white;
+    color:#ff5f95;
+    position:relative;
+}
+
+/* FINAL SCREEN */
+
+.final-screen{
+    position:absolute;
+    bottom:-100%;
+    opacity:0;
+    transition:1.5s ease;
+    text-align:center;
+    z-index:150;
+}
+
+.final-screen.show{
+    bottom:8%;
+    opacity:1;
+}
+
+.final-screen img{
+    width:300px;
+    max-width:90vw;
+    border-radius:25px;
+    box-shadow:0 15px 40px rgba(255,105,145,.35);
+}
+
+.happy{
+    margin-top:20px;
+    font-size:2.2rem;
+    animation:bounce 1s infinite;
+}
+
+@keyframes bounce{
+
+    0%,100%{
+        transform:translateY(0);
+    }
+
+    50%{
+        transform:translateY(-10px);
+    }
+}
+
+/* HEART BURST */
+
+.burst-heart{
+    position:absolute;
+    font-size:24px;
+    animation:burst 1.5s forwards ease-out;
+    pointer-events:none;
+    z-index:9999;
+}
+
+@keyframes burst{
+
+    from{
+        transform:translate(0,0) scale(1);
+        opacity:1;
+    }
+
+    to{
+        transform:translate(var(--x),var(--y)) scale(2);
+        opacity:0;
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    .envelope{
+        width:190px;
+        height:130px;
+    }
+
+    .envelope::before{
+        border-left:95px solid transparent;
+        border-right:95px solid transparent;
+        border-top:65px solid #ffb6cb;
+    }
+
+    .poem-line{
+        font-size:1rem;
+    }
+
+    .question h2{
+        font-size:1.2rem;
+    }
+}
 
 </style>
 </head>
+
 <body>
 
-<div class="hearts" id="hearts"></div>
-<div class="sparkles" id="sparkles"></div>
+<div class="container">
 
-<div class="cry">🥺💧</div>
-<div class="happy" id="happy">😄🎉💖</div>
+    <!-- ENVELOPE -->
 
-<div class="envelope" onclick="openLetter(this)">
-  <div class="flap"></div>
-  <div class="letter">
-    <img src="photo.jpeg" alt="memory" style="width:100%;border-radius:10px;margin-bottom:10px;animation:fadeIn 2s;">
-    <div class="poem" id="poem"></div>
-    <div class="btns" id="btns">
-      <div>Do you forgive me? 🥺</div>
-      <button class="yes" onclick="yesClick(event)">Yes 💖</button>
-      <button class="no" id="noBtn">No 🙈</button>
+    <div class="envelope-wrapper" id="envelopeWrapper">
+
+        <div class="envelope">
+
+            <div class="envelope-heart">💌</div>
+
+        </div>
+
     </div>
-  </div>
+
+    <!-- LETTER -->
+
+    <div class="letter" id="letter">
+
+        <div class="poem-line">கோப நொடி நான் தொலைந்தேன்</div>
+        <div class="poem-line">உன் அருகில் இருந்தும் தொலைந்தேன்</div>
+
+        <div class="poem-line">நீ என்னோடு இருக்க நினைத்தாய்</div>
+        <div class="poem-line">என் மௌனத்தில் நீ வலித்தாய் ❤️</div>
+
+        <div class="poem-line">சொன்ன வார்த்தை மனதில் நிற்குதே</div>
+        <div class="poem-line">மன்னிப்பு கேட்க இதயம் வலிக்குதே</div>
+
+        <div class="question" id="question">
+
+            <h2>Do you forgive me? 🥺</h2>
+
+            <div class="buttons">
+
+                <button class="yes-btn" id="yesBtn">
+                    YES 💖
+                </button>
+
+                <button class="no-btn" id="noBtn">
+                    NO 🙈
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FINAL SCREEN -->
+
+    <div class="final-screen" id="finalScreen">
+
+        <img src="photo.jpeg" alt="photo">
+
+        <div class="happy">
+            😄 🎉 💖
+        </div>
+
+    </div>
+
 </div>
 
 <script>
-const lines=[
-"கோப நொடி நான் தொலைந்தேன்",
-"உன் அருகில் இருந்தும் தொலைந்தேன்",
-"",
-"நீ என்னோடு இருக்க நினைத்தாய்",
-"என் மௌனத்தில் நீ வலித்தாய் ❤️",
-"",
-"சொன்ன வார்த்தை மனதில் நிற்குதே",
-"மன்னிப்பு கேட்க இதயம் வலிக்குதே"
-];
 
-function openLetter(el){el.classList.add('open');showPoem();}
+/* ELEMENTS */
 
-function showPoem(){
- const c=document.getElementById('poem');c.innerHTML='';
- lines.forEach((l,i)=>{
-  const d=document.createElement('div');
-  d.className='line';
-  d.style.animationDelay=(i*0.6)+'s';
-  d.textContent=l;
-  c.appendChild(d);
- });
- setTimeout(()=>{document.getElementById('btns').style.display='block'}, lines.length*600);
+const envelopeWrapper = document.getElementById("envelopeWrapper");
+const letter = document.getElementById("letter");
+const lines = document.querySelectorAll(".poem-line");
+const question = document.getElementById("question");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const finalScreen = document.getElementById("finalScreen");
+
+/* OPEN LETTER */
+
+function openLetter(){
+
+    envelopeWrapper.classList.add("hide");
+
+    setTimeout(()=>{
+
+        letter.classList.add("show");
+
+        lines.forEach((line,index)=>{
+
+            setTimeout(()=>{
+
+                line.classList.add("visible");
+
+                if(index === lines.length - 1){
+
+                    setTimeout(()=>{
+
+                        question.classList.add("show");
+
+                    },800);
+
+                }
+
+            },index * 1200);
+
+        });
+
+    },700);
 }
 
-// NO button runs away
-const noBtn=document.getElementById('noBtn');
-noBtn.addEventListener('mouseover',moveNo);
-noBtn.addEventListener('touchstart',moveNo);
+/* FIXED CLICK ISSUE */
 
-function moveNo(){
- const x=Math.random()*200-100;
- const y=Math.random()*200-100;
- noBtn.style.transform=`translate(${x}px,${y}px)`;
+let opened = false;
+
+envelopeWrapper.addEventListener("pointerdown",function(e){
+
+    if(opened) return;
+
+    opened = true;
+
+    e.preventDefault();
+
+    openLetter();
+
+});
+
+/* YES BUTTON */
+
+function handleYes(e){
+
+    e.preventDefault();
+
+    letter.style.opacity = "0";
+    letter.style.transform = "scale(.85)";
+
+    setTimeout(()=>{
+
+        letter.style.display = "none";
+
+        finalScreen.classList.add("show");
+
+        createExplosion();
+
+    },900);
 }
 
-// YES click happy explosion
-function yesClick(e){
- e.stopPropagation();
- document.getElementById('happy').style.display='block';
- explodeHearts();
- if(navigator.vibrate) navigator.vibrate([100,50,100]);
+yesBtn.addEventListener("pointerdown",handleYes);
+
+/* NO BUTTON ESCAPE */
+
+function moveButton(){
+
+    const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+    const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    noBtn.style.position = "fixed";
+    noBtn.style.left = randomX + "px";
+    noBtn.style.top = randomY + "px";
 }
+
+noBtn.addEventListener("mouseenter",moveButton);
+
+noBtn.addEventListener("pointerdown",function(e){
+
+    e.preventDefault();
+
+    moveButton();
+
+});
+
+/* FLOATING HEARTS */
 
 function createHeart(){
- const h=document.createElement('div');
- h.className='heart';
- h.style.left=Math.random()*100+'vw';
- h.textContent='❤️';
- document.getElementById('hearts').appendChild(h);
- setTimeout(()=>h.remove(),6000);
+
+    const heart = document.createElement("div");
+
+    heart.className = "heart";
+
+    const emojis = ["💖","💕","❤️","💗"];
+
+    heart.innerHTML = emojis[Math.floor(Math.random()*emojis.length)];
+
+    heart.style.left = Math.random()*100 + "vw";
+
+    heart.style.fontSize = (16 + Math.random()*20) + "px";
+
+    heart.style.animationDuration = (4 + Math.random()*4) + "s";
+
+    document.body.appendChild(heart);
+
+    setTimeout(()=>{
+
+        heart.remove();
+
+    },8000);
 }
 
-function createSpark(){
- const s=document.createElement('div');
- s.className='spark';
- s.style.left=Math.random()*100+'vw';
- s.textContent='✨';
- document.getElementById('sparkles').appendChild(s);
- setTimeout(()=>s.remove(),6000);
+setInterval(createHeart,500);
+
+/* SPARKLES */
+
+function createSparkle(){
+
+    const sparkle = document.createElement("div");
+
+    sparkle.className = "sparkle";
+
+    sparkle.style.left = Math.random()*100 + "vw";
+
+    sparkle.style.top = Math.random()*100 + "vh";
+
+    sparkle.style.animationDuration = (2 + Math.random()*3) + "s";
+
+    document.body.appendChild(sparkle);
+
+    setTimeout(()=>{
+
+        sparkle.remove();
+
+    },5000);
 }
 
-function explodeHearts(){
- for(let i=0;i<25;i++){
-  const h=document.createElement('div');
-  h.textContent='💖';
-  h.style.position='absolute';
-  h.style.left='50%';
-  h.style.top='50%';
-  h.style.fontSize='20px';
-  document.body.appendChild(h);
-  setTimeout(()=>{
-    h.style.transform=`translate(${(Math.random()-0.5)*600}px,${(Math.random()-0.5)*600}px)`;
-    h.style.opacity='0';
-  },10);
-  setTimeout(()=>h.remove(),1200);
- }
+setInterval(createSparkle,300);
+
+/* HEART EXPLOSION */
+
+function createExplosion(){
+
+    for(let i=0;i<35;i++){
+
+        const heart = document.createElement("div");
+
+        heart.className = "burst-heart";
+
+        heart.innerHTML = "💖";
+
+        const x = (Math.random()-0.5)*500 + "px";
+        const y = (Math.random()-0.5)*500 + "px";
+
+        heart.style.setProperty("--x",x);
+        heart.style.setProperty("--y",y);
+
+        heart.style.left = "50%";
+        heart.style.top = "50%";
+
+        document.body.appendChild(heart);
+
+        setTimeout(()=>{
+
+            heart.remove();
+
+        },1500);
+    }
 }
 
-setInterval(createHeart,700);
-setInterval(createSpark,900);
 </script>
 
 </body>
